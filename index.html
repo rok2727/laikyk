@@ -100,6 +100,7 @@ h2{font-size:15px;font-weight:600;margin:22px 0 10px}
   <div id="goal"></div>
   <div class="presets" id="presets"></div>
   <div id="toast"></div>
+  <div id="ver2" style="text-align:center;font-size:11px;color:var(--mut);opacity:.7;margin-top:6px"></div>
 </div>
 
 <div id="stats" class="view hidden">
@@ -127,7 +128,7 @@ const P = 'laikyk.';
 const load = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const save = (k, v) => localStorage.setItem(P + k, JSON.stringify(v));
 
-const APP_VERSION = 'v1.1';
+const APP_VERSION = 'v1.2';
 const PRESETS = [10, 20, 30, 60];
 const BASE_GOAL = 300;
 let S = load('sessions', []);          // [{t: pradžia ms, d: sekundės}]
@@ -337,7 +338,7 @@ function renderStats() {
 }
 
 // ---------- valdymas ----------
-$('ver').textContent = 'Laikyk ' + APP_VERSION;
+$('ver').textContent = $('ver2').textContent = 'Laikyk ' + APP_VERSION;
 $('presets').innerHTML = PRESETS.map(s => '<button class="pre" data-s="' + s + '">' + (s < 60 ? s + 's' : s / 60 + 'm') + '</button>').join('');
 $('big').onclick = () => { if (run) finish(elapsed(), false); else { start(0); render(); } };
 document.querySelectorAll('.pre').forEach(b => b.onclick = () => {
