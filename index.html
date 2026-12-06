@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Laikyk</title>
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Laikyk">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--fg:#1d1d1b;--mut:#7a786f;--line:#e4e2da;--acc:#1D9E75;--accbg:#e1f5ee;--accfg:#085041;--acc2:#9FE1CB;--hi:#854F0B;--hibg:#FAEEDA}
+@media (prefers-color-scheme:dark){:root{--bg:#151515;--card:#202020;--fg:#ededed;--mut:#8f8d86;--line:#303030;--accbg:#0c3a2e;--accfg:#9FE1CB;--acc2:#0F6E56;--hi:#FAC775;--hibg:#3a2a10}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+.view{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 22px);max-width:520px;margin:0 auto}
+.hidden{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.icos{display:flex;gap:4px}
+.ico{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--mut)}
+.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.corner{text-align:right;padding:4px 0 4px 16px}
+.corner small{display:block;font-size:13px;color:var(--mut)}
+.corner b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.mid{flex:1;display:flex;align-items:center;justify-content:center}
+.ringwrap{position:relative;width:min(80vw,350px);aspect-ratio:1}
+.ringwrap svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#ring{transition:stroke-dashoffset .5s}
+#big{position:absolute;inset:9%;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .2s,transform .1s}
+#big:active{transform:scale(.97)}
+#big.on{background:var(--accbg)}
+#bTime{font-size:min(18vw,76px);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#bHint{font-size:16px;color:var(--mut);margin-top:2px}
+#big.on #bHint{color:var(--accfg)}
+#goal{text-align:center;font-size:14px;color:var(--mut);margin:8px 0 18px}
+.presets{display:flex;justify-content:center;gap:14px}
+.pre{width:66px;height:66px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:17px;font-weight:500}
+.pre.on{background:var(--accbg);color:var(--accfg);border-color:var(--acc)}
+#toast{min-height:52px;margin-top:14px;text-align:center;font-size:14px;transition:opacity .3s}
+#toast .hl{display:inline-block;background:var(--hibg);color:var(--hi);padding:4px 10px;border-radius:8px;margin-bottom:6px;font-weight:500}
+#toast .ok{color:var(--acc)}
+#toast button{color:var(--mut);text-decoration:underline;margin-left:8px}
+h2{font-size:15px;font-weight:600;margin:22px 0 10px}
+.hdr{display:flex;align-items:center;gap:6px;margin-left:-10px}
+.hdr span{font-size:18px;font-weight:600}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.card{background:var(--card);border-radius:12px;padding:10px 12px}
+.card small{display:block;font-size:12px;color:var(--mut)}
+.card b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;position:relative}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mut)}
+.bar i{display:block;width:100%;border-radius:5px 5px 0 0;background:var(--line);min-height:3px}
+.bar i.met{background:var(--acc)}
+.bar i.part{background:var(--acc2)}
+.days{display:flex;gap:8px;font-size:11px;color:var(--mut);margin-top:4px}
+.days span{flex:1;text-align:center}
+.days span.t{color:var(--fg);font-weight:600}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--line)}
+.heat i.l1{background:var(--acc2);opacity:.55}.heat i.l2{background:var(--acc2)}.heat i.l3{background:var(--acc)}
+.heat i.f{background:transparent}
+.legend{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:6px}
+.list{background:var(--card);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;padding:10px 12px;border-top:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}
+.row:first-child{border-top:0}
+.row span:first-child{color:var(--mut);width:64px}
+.row span:nth-child(2){flex:1}
+.row button{color:var(--mut);font-size:20px;width:32px;height:32px;line-height:1}
+.empty{color:var(--mut);font-size:14px;padding:12px}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px}
+.bd{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--mut);text-align:center;line-height:1.25}
+.bd i{font-style:normal;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;background:var(--line);color:var(--mut)}
+.bd.got i{background:var(--hibg);color:var(--hi)}
+.bd.got{color:var(--fg)}
+.btns{display:flex;gap:10px}
+.btn{flex:1;background:var(--card);border-radius:10px;padding:12px;font-size:15px;text-align:center}
+.note{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.4}
+</style>
+</head>
+<body>
+
+<div id="main" class="view">
+  <div class="top">
+    <div class="icos">
+      <button class="ico" id="toStats" aria-label="Statistika"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+      <button class="ico" id="mute" aria-label="Garsas"></button>
+    </div>
+    <button class="corner" id="corner"><small id="cLab">Šiandien</small><b id="cVal">0:00</b></button>
+  </div>
+  <div class="mid">
+    <div class="ringwrap">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="var(--line)" stroke-width="3"/><circle id="ring" cx="50" cy="50" r="47" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" stroke-dasharray="295.31" stroke-dashoffset="295.31"/></svg>
+      <button id="big"><span id="bTime">0:00</span><span id="bHint">Pradėti</span></button>
+    </div>
+  </div>
+  <div id="goal"></div>
+  <div class="presets" id="presets"></div>
+  <div id="toast"></div>
+</div>
+
+<div id="stats" class="view hidden">
+  <div class="hdr"><button class="ico" id="back" aria-label="Atgal"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>Statistika</span></div>
+  <div class="cards" id="cards"></div>
+  <h2>Ši savaitė</h2>
+  <div class="bars" id="bars"></div>
+  <div class="days" id="days"></div>
+  <h2>Paskutinės 18 savaičių</h2>
+  <div class="heat" id="heat"></div>
+  <div class="legend"><span>Spalva: kiek dienos tikslo įvykdyta</span><span>tamsiausia = 100%</span></div>
+  <h2>Šiandienos sesijos</h2>
+  <div class="list" id="today"></div>
+  <h2>Ženkleliai <span id="bdCount" style="color:var(--mut);font-weight:400"></span></h2>
+  <div class="badges" id="badges"></div>
+  <h2>Atsarginė kopija</h2>
+  <div class="btns"><button class="btn" id="exp">Eksportuoti</button><button class="btn" id="imp">Importuoti</button></div>
+  <input type="file" id="file" accept="application/json,.json" class="hidden">
+  <p class="note">Duomenys saugomi tik šiame telefone. Kartais pasidaryk kopiją.<br>Dienos tikslas: pirmą savaitę 5 min., vėliau praėjusių 7 d. vidurkis +7%, bet ne daugiau kaip +1 min. per dieną.</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const P = 'laikyk.';
+const load = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const save = (k, v) => localStorage.setItem(P + k, JSON.stringify(v));
+
+const PRESETS = [10, 20, 30, 60];
+const BASE_GOAL = 300;
+let S = load('sessions', []);          // [{t: pradžia ms, d: sekundės}]
+let run = load('run', null);           // {start, target} (target 0 = laisvas režimas)
+let muted = load('muted', false);
+let ci = load('corner', 0);
+let seen = load('badges', null);
+let tick = null, lastBeep = -1, toastTimer = null;
+
+// ---------- datos ----------
+const pad = n => String(n).padStart(2, '0');
+const dk = x => { const d = new Date(x); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const monday = d => addD(day0(d), -((d.getDay() + 6) % 7));
+const fmt = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? h + ':' + pad(m) + ':' + pad(x) : m + ':' + pad(x); };
+const fmtShort = s => { s = Math.round(s); if (s < 60) return s + ' s'; const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' val ' + (m % 60) + ' min'; };
+
+// ---------- skaičiavimai ----------
+function byDay() { const m = {}; for (const x of S) { const k = dk(x.t); m[k] = (m[k] || 0) + x.d; } return m; }
+
+function calc() {
+  const m = byDay(), today = day0(new Date());
+  const goals = {}; let g = BASE_GOAL, streakMax = 0, cur = 0, goalStreak = 0, goalStreakMax = 0, goalDays = 0;
+  let first = S.length ? day0(new Date(S[0].t)) : today;
+  if (first > today) first = today;
+  for (let d = first, i = 0; d <= today; d = addD(d, 1), i++) {
+    if (i >= 7) {
+      let sum = 0; for (let j = 1; j <= 7; j++) sum += m[dk(addD(d, -j))] || 0;
+      let t = Math.round(sum / 7 * 1.07 / 30) * 30;
+      t = Math.min(t, g + 60);
+      t = Math.max(t, Math.round(g * 0.9 / 30) * 30);
+      g = Math.max(BASE_GOAL, t);
+    }
+    const k = dk(d), v = m[k] || 0; goals[k] = g;
+    if (v > 0) { cur++; streakMax = Math.max(streakMax, cur); } else if (+d !== +today) cur = 0;
+    if (v >= g) { goalDays++; goalStreak++; goalStreakMax = Math.max(goalStreakMax, goalStreak); } else if (+d !== +today) goalStreak = 0;
+  }
+  const perDay = {}; for (const x of S) { const k = dk(x.t); perDay[k] = (perDay[k] || 0) + 1; }
+  return {
+    m, goals, goal: goals[dk(today)] || BASE_GOAL, streak: cur, streakMax, goalDays, goalStreakMax,
+    total: S.reduce((a, x) => a + x.d, 0), best: S.reduce((a, x) => Math.max(a, x.d), 0),
+    maxDay: Math.max(0, ...Object.values(m)), maxSes: Math.max(0, ...Object.values(perDay)),
+    sesToday: perDay[dk(today)] || 0
+  };
+}
+
+function periodTotals(extra) {
+  const now = new Date(), t0 = +day0(now), w0 = +monday(now), mo0 = +new Date(now.getFullYear(), now.getMonth(), 1);
+  let a = [0, 0, 0, 0];
+  for (const x of S) { a[3] += x.d; if (x.t >= mo0) a[2] += x.d; if (x.t >= w0) a[1] += x.d; if (x.t >= t0) a[0] += x.d; }
+  return a.map(v => v + extra);
+}
+
+// ---------- ženkleliai ----------
+const BADGES = [
+  ['first', '1', 'Pirma sesija', c => c.total > 0],
+  ['d1', '1m', '1 min. per dieną', c => c.maxDay >= 60],
+  ['d5', '5m', '5 min. per dieną', c => c.maxDay >= 300],
+  ['d10', '10m', '10 min. per dieną', c => c.maxDay >= 600],
+  ['d20', '20m', '20 min. per dieną', c => c.maxDay >= 1200],
+  ['d30', '30m', '30 min. per dieną', c => c.maxDay >= 1800],
+  ['g1', '✓', 'Pirmas dienos tikslas', c => c.goalDays >= 1],
+  ['g7', '7✓', '7 tikslai iš eilės', c => c.goalStreakMax >= 7],
+  ['s5', '5×', '5 sesijos per dieną', c => c.maxSes >= 5],
+  ['s10', '10×', '10 sesijų per dieną', c => c.maxSes >= 10],
+  ['s20', '20×', '20 sesijų per dieną', c => c.maxSes >= 20],
+  ['h60', '60s', 'Minutė be pertraukos', c => c.best >= 60],
+  ['h120', '2:00', '2 min. be pertraukos', c => c.best >= 120],
+  ['st3', '3d', '3 dienos iš eilės', c => c.streakMax >= 3],
+  ['st7', '7d', '7 dienos iš eilės', c => c.streakMax >= 7],
+  ['st14', '14d', '14 dienų iš eilės', c => c.streakMax >= 14],
+  ['st30', '30d', '30 dienų iš eilės', c => c.streakMax >= 30],
+  ['st100', '100d', '100 dienų iš eilės', c => c.streakMax >= 100],
+  ['t1', '1h', '1 val. iš viso', c => c.total >= 3600],
+  ['t5', '5h', '5 val. iš viso', c => c.total >= 18000],
+  ['t10', '10h', '10 val. iš viso', c => c.total >= 36000],
+  ['t24', '24h', 'Para iš viso', c => c.total >= 86400],
+];
+const earned = c => BADGES.filter(b => b[3](c)).map(b => b[0]);
+if (seen === null) { seen = earned(calc()); save('badges', seen); }
+
+// ---------- garsas ir ekranas ----------
+let ac = null;
+function audio() { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); } if (ac && ac.state === 'suspended') ac.resume(); }
+function beep(f, dur, delay = 0) {
+  if (muted || !ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+  o.type = 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+const chime = () => { beep(784, 0.18); beep(1047, 0.5, 0.16); };
+let wl = null;
+async function wake(on) { try { if (on && 'wakeLock' in navigator) wl = await navigator.wakeLock.request('screen'); else if (!on && wl) { await wl.release(); wl = null; } } catch (e) {} }
+
+const ICON_ON = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function renderMute() { $('mute').innerHTML = muted ? ICON_OFF : ICON_ON; $('mute').setAttribute('aria-label', muted ? 'Įjungti garsą' : 'Išjungti garsą'); }
+
+// ---------- laikmatis ----------
+const elapsed = () => run ? (Date.now() - run.start) / 1000 : 0;
+
+function start(target) {
+  audio();
+  run = { start: Date.now(), target }; save('run', run);
+  lastBeep = target ? target : 0;
+  wake(true); hideToast(); loop();
+}
+function loop() { clearInterval(tick); tick = setInterval(step, 100); step(); }
+
+function step() {
+  if (!run) return;
+  const el = elapsed();
+  if (run.target) {
+    const left = run.target - el;
+    if (left <= 0) { finish(run.target, true); return; }
+    const ls = Math.ceil(left);
+    if (ls <= 3 && ls < lastBeep) { lastBeep = ls; beep(880, 0.12); }
+    $('bTime').textContent = fmt(ls);
+  } else {
+    const mn = Math.floor(el / 60);
+    if (mn > lastBeep) { lastBeep = mn; beep(660, 0.2); }
+    $('bTime').textContent = fmt(el);
+  }
+  renderLive(el);
+}
+
+function finish(d, auto) {
+  clearInterval(tick); tick = null;
+  const before = calc(), startTs = run.start;
+  run = null; save('run', null); wake(false);
+  d = Math.round(d);
+  if (d >= 1) { S.push({ t: startTs, d }); S.sort((a, b) => a.t - b.t); save('sessions', S); }
+  const after = calc();
+  let hl = '';
+  const nb = earned(after).filter(id => !seen.includes(id));
+  if (nb.length) { seen.push(...nb); save('badges', seen); hl = 'Naujas ženklelis: ' + nb.map(id => BADGES.find(b => b[0] === id)[2]).join(', '); }
+  else if ((before.m[dk(Date.now())] || 0) < before.goal) {
+    if ((after.m[dk(Date.now())] || 0) >= after.goal) hl = 'Dienos tikslas pasiektas';
+  }
+  if (auto || hl) hl ? chime() : beep(1047, 0.45);
+  if (d >= 1) showToast(hl, '+' + fmt(d) + ' pridėta', true);
+  render();
+}
+
+// ---------- pranešimas ----------
+function showToast(hl, msg, undo) {
+  const t = $('toast'); clearTimeout(toastTimer);
+  t.innerHTML = (hl ? '<div class="hl">' + hl + '</div><br>' : '') + '<span class="ok">' + msg + '</span>' + (undo ? '<button id="undo">Atšaukti</button>' : '');
+  t.style.opacity = 1;
+  if (undo) $('undo').onclick = () => { S.pop(); save('sessions', S); hideToast(); render(); };
+  toastTimer = setTimeout(hideToast, hl ? 7000 : 5000);
+}
+function hideToast() { const t = $('toast'); t.style.opacity = 0; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.innerHTML = '', 300); }
+
+// ---------- piešimas ----------
+const LABELS = ['Šiandien', 'Savaitė', 'Mėnuo', 'Viso'];
+let cache = null;
+function renderLive(extra) {
+  const tot = periodTotals(extra), goal = cache.goal, today = tot[0];
+  $('cLab').textContent = LABELS[ci]; $('cVal').textContent = fmt(tot[ci]);
+  $('ring').setAttribute('stroke-dashoffset', 295.31 * (1 - Math.min(1, today / goal)));
+  $('goal').textContent = today >= goal ? 'Dienos tikslas ' + fmt(goal) + ' pasiektas · +' + fmt(today - goal) : 'Dienos tikslas ' + fmt(goal) + ' · liko ' + fmt(goal - today);
+}
+
+function render() {
+  cache = calc();
+  const on = !!run;
+  $('big').classList.toggle('on', on);
+  $('bHint').textContent = !on ? 'Pradėti' : run.target ? 'Laikyk' : 'Sustabdyti';
+  if (!on) $('bTime').textContent = '0:00';
+  document.querySelectorAll('.pre').forEach(b => b.classList.toggle('on', on && run.target === +b.dataset.s));
+  renderMute();
+  renderLive(elapsed());
+  if (!$('stats').classList.contains('hidden')) renderStats();
+}
+
+function renderStats() {
+  const c = cache, tot = periodTotals(0), today = day0(new Date());
+  const card = (l, v) => '<div class="card"><small>' + l + '</small><b>' + v + '</b></div>';
+  $('cards').innerHTML = card('Šiandien', fmt(tot[0])) + card('Savaitė', fmt(tot[1])) + card('Mėnuo', fmt(tot[2])) + card('Viso', fmt(tot[3]))
+    + card('Serija', c.streak + ' d.') + card('Ilgiausias išlaikymas', fmt(c.best))
+    + card('Sesijų šiandien', c.sesToday) + card('Dienos tikslas', fmt(c.goal));
+  // savaitė
+  const w0 = monday(new Date()); let vals = [];
+  for (let i = 0; i < 7; i++) { const k = dk(addD(w0, i)); vals.push([c.m[k] || 0, c.goals[k] || c.goal, +addD(w0, i) === +today]); }
+  const mx = Math.max(c.goal, ...vals.map(v => v[0]));
+  $('bars').innerHTML = vals.map(([v, g]) => '<div class="bar">' + (v ? Math.round(v / 60 * 10) / 10 : '') + '<i class="' + (v >= g ? 'met' : v ? 'part' : '') + '" style="height:' + (v / mx * 92) + '%"></i></div>').join('');
+  $('days').innerHTML = ['Pr', 'An', 'Tr', 'Kt', 'Pn', 'Š', 'S'].map((d, i) => '<span class="' + (vals[i][2] ? 't' : '') + '">' + d + '</span>').join('');
+  // šilumos žemėlapis
+  const start = addD(monday(new Date()), -7 * 17); let h = '';
+  for (let d = start; d <= addD(monday(new Date()), 6); d = addD(d, 1)) {
+    if (d > today) { h += '<i class="f"></i>'; continue; }
+    const k = dk(d), v = c.m[k] || 0, g = c.goals[k] || BASE_GOAL, r = v / g;
+    h += '<i class="' + (v === 0 ? '' : r >= 1 ? 'l3' : r >= 0.5 ? 'l2' : 'l1') + '" title="' + k + ' · ' + fmt(v) + '"></i>';
+  }
+  $('heat').innerHTML = h;
+  // šiandienos sesijos
+  const t0 = +today, list = S.map((x, i) => [x, i]).filter(([x]) => x.t >= t0).reverse();
+  $('today').innerHTML = list.length ? list.map(([x, i]) => { const d = new Date(x.t); return '<div class="row"><span>' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '</span><span>' + fmt(x.d) + '</span><button data-i="' + i + '" aria-label="Ištrinti">×</button></div>'; }).join('') : '<div class="empty">Šiandien dar nieko. Pradėk nuo 10 s.</div>';
+  $('today').querySelectorAll('button').forEach(b => b.onclick = () => { const x = S[+b.dataset.i]; if (confirm('Ištrinti sesiją ' + fmt(x.d) + '?')) { S.splice(+b.dataset.i, 1); save('sessions', S); render(); } });
+  // ženkleliai
+  const got = earned(c);
+  $('bdCount').textContent = got.length + ' / ' + BADGES.length;
+  $('badges').innerHTML = BADGES.map(b => '<div class="bd ' + (got.includes(b[0]) ? 'got' : '') + '"><i>' + b[1] + '</i>' + b[2] + '</div>').join('');
+}
+
+// ---------- valdymas ----------
+$('presets').innerHTML = PRESETS.map(s => '<button class="pre" data-s="' + s + '">' + (s < 60 ? s + 's' : s / 60 + 'm') + '</button>').join('');
+$('big').onclick = () => { if (run) finish(elapsed(), false); else { start(0); render(); } };
+document.querySelectorAll('.pre').forEach(b => b.onclick = () => {
+  const s = +b.dataset.s;
+  if (run) { const same = run.target === s; finish(elapsed(), false); if (same) return; }
+  start(s); render();
+});
+$('corner').onclick = () => { ci = (ci + 1) % 4; save('corner', ci); renderLive(elapsed()); };
+$('mute').onclick = () => { muted = !muted; save('muted', muted); audio(); renderMute(); if (!muted) beep(880, 0.1); };
+$('toStats').onclick = () => { $('main').classList.add('hidden'); $('stats').classList.remove('hidden'); window.scrollTo(0, 0); renderStats(); };
+$('back').onclick = () => { $('stats').classList.add('hidden'); $('main').classList.remove('hidden'); render(); };
+
+$('exp').onclick = async () => {
+  const data = JSON.stringify({ app: 'laikyk', v: 1, exported: new Date().toISOString(), sessions: S, badges: seen }, null, 1);
+  const name = 'laikyk-' + dk(Date.now()) + '.json';
+  const file = new File([data], name, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('imp').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (!Array.isArray(j.sessions) || !j.sessions.every(x => typeof x.t === 'number' && typeof x.d === 'number')) throw 0;
+    if (!confirm('Importuoti ' + j.sessions.length + ' sesijas? Bus sujungta su esamomis, dublikatai praleisti.')) return;
+    const have = new Set(S.map(x => x.t));
+    for (const x of j.sessions) if (!have.has(x.t)) S.push({ t: x.t, d: Math.round(x.d) });
+    S.sort((a, b) => a.t - b.t); save('sessions', S);
+    seen = [...new Set([...seen, ...(j.badges || []), ...earned(calc())])]; save('badges', seen);
+    render(); alert('Importuota.');
+  } catch (err) { alert('Netinkamas failas.'); }
+};
+
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (run) wake(true); render(); if (run) step(); } });
+
+// ---------- paleidimas ----------
+render();
+if (run) {
+  if (run.target && elapsed() >= run.target) { finish(run.target, false); }
+  else { lastBeep = run.target ? Math.ceil(run.target - elapsed()) : Math.floor(elapsed() / 60); loop(); }
+}
+setInterval(() => { if (!run && cache && dk(Date.now()) !== dk(Date.now() - 60000)) render(); }, 60000);
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
