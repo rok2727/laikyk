@@ -128,7 +128,7 @@ const P = 'laikyk.';
 const load = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const save = (k, v) => localStorage.setItem(P + k, JSON.stringify(v));
 
-const APP_VERSION = 'v1.2';
+const APP_VERSION = 'v1.3';
 const PRESETS = [10, 20, 30, 60];
 const BASE_GOAL = 300;
 let S = load('sessions', []);          // [{t: pradžia ms, d: sekundės}]
@@ -383,7 +383,20 @@ if (run) {
 }
 setInterval(() => { if (!run && cache && dk(Date.now()) !== dk(Date.now() - 60000)) render(); }, 60000);
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const hadCtrl = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    // Grįžus į app'są (iPhone jo neperkrauna) patikrinti, ar yra nauja versija.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+  // Nauja versija perėmė valdymą: perkrauti, bet ne kol eina laikmatis.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadCtrl || reloaded) return;
+    const go = () => { if (reloaded) return; reloaded = true; location.reload(); };
+    if (!run) go(); else { const iv = setInterval(() => { if (!run) { clearInterval(iv); go(); } }, 1000); }
+  });
+}
 </script>
 </body>
 </html>
