@@ -17,7 +17,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
-.view{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 22px);max-width:520px;margin:0 auto}
+.view{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 22px);max-width:520px;margin:0 auto}
 .hidden{display:none!important}
 .top{display:flex;justify-content:space-between;align-items:flex-start}
 .icos{display:flex;gap:4px}
@@ -118,7 +118,7 @@ h2{font-size:15px;font-weight:600;margin:22px 0 10px}
   <h2>Atsarginė kopija</h2>
   <div class="btns"><button class="btn" id="exp">Eksportuoti</button><button class="btn" id="imp">Importuoti</button></div>
   <input type="file" id="file" accept="application/json,.json" class="hidden">
-  <p class="note">Duomenys saugomi tik šiame telefone. Kartais pasidaryk kopiją.<br>Dienos tikslas: pirmą savaitę 5 min., vėliau praėjusių 7 d. vidurkis +7%, bet ne daugiau kaip +1 min. per dieną.</p>
+  <p class="note">Duomenys saugomi tik šiame telefone. Kartais pasidaryk kopiją.<br>Dienos tikslas: pirmą savaitę 5 min., vėliau praėjusių 7 d. vidurkis +7%, bet ne daugiau kaip +1 min. per dieną.<br><span id="ver"></span></p>
 </div>
 
 <script>
@@ -127,6 +127,7 @@ const P = 'laikyk.';
 const load = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const save = (k, v) => localStorage.setItem(P + k, JSON.stringify(v));
 
+const APP_VERSION = 'v1.1';
 const PRESETS = [10, 20, 30, 60];
 const BASE_GOAL = 300;
 let S = load('sessions', []);          // [{t: pradžia ms, d: sekundės}]
@@ -336,6 +337,7 @@ function renderStats() {
 }
 
 // ---------- valdymas ----------
+$('ver').textContent = 'Laikyk ' + APP_VERSION;
 $('presets').innerHTML = PRESETS.map(s => '<button class="pre" data-s="' + s + '">' + (s < 60 ? s + 's' : s / 60 + 'm') + '</button>').join('');
 $('big').onclick = () => { if (run) finish(elapsed(), false); else { start(0); render(); } };
 document.querySelectorAll('.pre').forEach(b => b.onclick = () => {
